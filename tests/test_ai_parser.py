@@ -53,3 +53,46 @@ def test_round1_parse_reply(reply, user_text, field, expected):
     assert result[field] == expected
 
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
+@pytest.mark.parametrize("reply, user_text, field, expected", [
+    # 1. 多個類別，取最早出現的水壺（P-A2）
+    ("查詢|水壺雨傘|教室", "我要找水壺", "category", "水壺"),
+
+    # 2. 多個類別，取最早出現的雨傘（P-A2）
+    ("查詢|雨傘水壺|教室", "我要找雨傘", "category", "雨傘"),
+
+    # 3. 兩位數物品編號
+    ("認領|未知|未知", "認領 12 號", "item_id", 12),
+
+    # 4. 國字物品編號
+    ("認領|未知|未知", "認領三號", "item_id", None),
+
+    # 5. AI 回覆缺少地點欄位
+    ("查詢|耳機", "我要找耳機", "location", "未知"),
+])
+def test_round2_parse_reply(reply, user_text, field, expected):
+    result = ai_parser.parse_reply(reply, user_text)
+    assert result[field] == expected
+
+
+# 6. AI 完全沒有回覆
+def test_round2_empty_reply():
+    result = ai_parser.parse_reply("", "隨便說說")
+    assert result == {
+        "action": "未知",
+        "category": "未知",
+        "location": "未知",
+        "item_id": None
+    }
+
+
+@pytest.mark.parametrize("user_text, expected_action", [
+    # 7. 詢問是否有人撿到物品，應判斷為查詢
+    ("有人撿到學生證嗎", "查詢"),
+
+    # 8. 使用者撿到物品，應判斷為登記
+    ("我在操場撿到一個水壺", "登記"),
+])
+def test_round2_keyword_ask(user_text, expected_action):
+    ask = ai_parser.make_keyword_ask()
+    result = ai_parser.parse_message(user_text, ask)
+    assert result["action"] == expected_action
