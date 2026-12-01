@@ -23,6 +23,33 @@ def test_parse_reply_fields(reply, user_text, field, expected):
 
 
 # ---------------- 第一輪：請從這裡開始加 ----------------
+@pytest.mark.parametrize("reply, user_text, field, expected", [
+    # 1. AI 回覆包含特殊符號
+    ("【登記】|【雨傘】|圖書館。", "我撿到雨傘", "action", "登記"),
 
+    # 2. 從使用者原話取得編號
+    ("認領|未知|未知", "我要認領 3 號", "item_id", 3),
+
+    # 3. 正常類別辨識
+    ("查詢|耳機|教室", "我在找耳機", "category", "耳機"),
+
+    # 4. 不存在的地點
+    ("查詢|耳機|月球", "我在找耳機", "location", "未知"),
+
+    # 5. 正常地點辨識
+    ("登記|水壺|餐廳", "我撿到水壺", "location", "餐廳"),
+
+    # 6. 不存在的動作
+    ("刪除|雨傘|圖書館", "刪除雨傘", "action", "未知"),
+
+    # 7. 不存在的類別
+    ("查詢|飛機|教室", "我要找飛機", "category", "未知"),
+
+    # 8. 使用者沒有提供編號
+    ("認領|未知|未知", "我要認領物品", "item_id", None),
+])
+def test_round1_parse_reply(reply, user_text, field, expected):
+    result = ai_parser.parse_reply(reply, user_text)
+    assert result[field] == expected
 
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
