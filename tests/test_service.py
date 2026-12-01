@@ -42,3 +42,60 @@ def test_search_umbrella_finds_two(sample_db):
     assert len(result["data"]["items"]) == 2
 
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
+
+# 同一個人認領第 3 件要失敗（每人上限 2 件）
+def test_third_claim_by_same_person_fails(sample_db):
+    assert service.claim(sample_db, 1, "王小明")["ok"] is True
+    assert service.claim(sample_db, 2, "王小明")["ok"] is True
+    assert service.claim(sample_db, 3, "王小明")["ok"] is False
+
+
+# 上限是「每人」的：王小明認領滿 2 件後，李小華還是可以認領
+def test_claim_limit_is_per_person(sample_db):
+    service.claim(sample_db, 1, "王小明")
+    service.claim(sample_db, 2, "王小明")
+    assert service.claim(sample_db, 3, "李小華")["ok"] is True
+
+
+# 描述剛好 50 字可以登記，51 字、100 字要拒絕
+@pytest.mark.parametrize("length, expected_ok", [
+    (50, True),
+    (51, False),
+    (100, False),
+])
+def test_description_length_limit(db, length, expected_ok):
+    result = service.report_found(db, "雨傘", "圖書館", "藍" * length)
+    assert result["ok"] is expected_ok
+
+
+# 認領人姓名是空字串、只有空白、None 都要失敗
+@pytest.mark.parametrize("claimer", ["", "   ", None])
+def test_claim_blank_name_fails(sample_db, claimer):
+    assert service.claim(sample_db, 1, claimer)["ok"] is False
+
+
+# 已經被認領的物品，不能再被別人認領
+def test_claim_already_claimed_fails(sample_db):
+    assert service.claim(sample_db, 1, "王小明")["ok"] is True
+    assert service.claim(sample_db, 1, "李小華")["ok"] is False
+
+
+# 什麼條件都不給就查詢，要失敗
+def test_search_without_conditions_fails(sample_db):
+    assert service.search(sample_db, None, None)["ok"] is False
+
+
+# 已被認領的物品不會再出現在查詢結果裡
+def test_search_excludes_claimed_items(sample_db):
+    service.claim(sample_db, 1, "王小明")
+    result = service.search(sample_db, "雨傘", None)
+    ids = [it["id"] for it in result["data"]["items"]]
+    assert ids == [3]
+
+
+# AI 只回地點時（類別未知），也要找得到 2 號（餐廳的水壺）
+def test_search_by_location_only_via_ai(sample_db, fake_ai):
+    ask = fake_ai({"有人在餐廳撿到東西嗎": "查詢|未知|餐廳"})
+    result = service.handle_message(sample_db, "有人在餐廳撿到東西嗎", "", ask)
+    ids = [it["id"] for it in result["data"]["items"]]
+    assert 2 in ids
