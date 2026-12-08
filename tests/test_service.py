@@ -99,3 +99,7 @@ def test_search_by_location_only_via_ai(sample_db, fake_ai):
     result = service.handle_message(sample_db, "有人在餐廳撿到東西嗎", "", ask)
     ids = [it["id"] for it in result["data"]["items"]]
     assert 2 in ids
+    
+# ---------------- W12 第一輪 ----------------
+def test_w12_count_waiting(sample_db):
+    assert service.count_waiting(sample_db) == 3

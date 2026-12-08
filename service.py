@@ -79,3 +79,8 @@ def handle_message(db_path, user_text, claimer, ask_fn):
     if parsed["action"] == "認領":
         return claim(db_path, parsed["item_id"], claimer)
     return _result(False, "看不懂您的需求，請說明是要登記、查詢還是認領。")
+
+
+def count_waiting(db_path):
+    """W12 新增：目前有幾件物品等待認領。"""
+    return len(repo.find_items(db_path))
