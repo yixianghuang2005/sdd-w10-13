@@ -94,5 +94,5 @@ def parse_message(user_text, ask_fn):
 
 def to_halfwidth_digits(text):
     """W12 新增：把全形數字換成半形數字。"""
-    table = str.maketrans("０１２３４５６７８９", "1234567890")
+    table = str.maketrans("０１２３４５６７８９", "0123456789")
     return text.translate(table)
