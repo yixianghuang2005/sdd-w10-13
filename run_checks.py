@@ -38,16 +38,28 @@ for path in sorted(glob.glob(os.path.join("tests", "check_*.py"))):
         spec.loader.exec_module(module)
     except Exception as e:
         print(f"ERROR 這個檢查檔執行時出錯：{type(e).__name__}: {e}")
-        crashed.append(path)
+        text = checklib.read_source(path)
+        if "\\_" in text or "\\[" in text or text.lstrip().startswith("```"):
+            reason = "複製時多帶了格式（有多餘的反斜線，例如 new\\_db，或 ``` 框線）：請只複製程式碼框裡的內容，重新貼上"
+        else:
+            reason = f"{type(e).__name__}，請看上方 ERROR 那一行"
+        print("  提示：" + reason)
+        crashed.append((path, reason))
 
 passed = sum(1 for ok in checklib.RESULTS.values() if ok)
 failed = [name for name, ok in checklib.RESULTS.items() if not ok]
 print("\n================ 總結 ================")
 print(f"通過 {passed} 項，失敗 {len(failed)} 項，出錯的檢查檔 {len(crashed)} 個，越界 {layer_problems} 處")
+if layer_problems:                      # W12：把越界的位置在總結再列一次，CI 紀錄拉到最下面就看得到
+    for filename, banned in checklib.LAYER_RULES.items():
+        for no, line in enumerate(checklib.read_source(filename).splitlines(), start=1):
+            for word in banned:
+                if word in line.split("#")[0]:
+                    print(f"  越界：{filename} 第 {no} 行出現「{word.strip()}」")
 for name in failed:
     print("  失敗：", name)
-for path in crashed:
-    print("  出錯：", path)
+for path, reason in crashed:
+    print(f"  出錯：{path} → {reason}")
 all_ok = (not failed) and (not crashed) and layer_problems == 0
 print("結果：", "全部通過" if all_ok else "尚未通過")
 sys.exit(0 if all_ok else 1)

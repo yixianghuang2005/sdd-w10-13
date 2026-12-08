@@ -3,6 +3,7 @@
 用法（在 repo 資料夾的終端機）：
     python mutation_check.py            檢查全部 9 個練習 mutant
     python mutation_check.py 0B         只檢查 0B 負責的那一層
+    python mutation_check.py --strict   有任何「沒抓到」就回傳錯誤碼 1（W12 加分 B 放進 CI 用）
 
 做法：把程式複製一份到暫存資料夾，故意改壞一個地方（一個 mutant），再執行 pytest。
 如果有測試因此 FAIL，代表你的測試「抓到」了這個錯誤；全部 PASS 就是「沒抓到」，
@@ -97,10 +98,14 @@ def copy_repo(dst):
 
 
 def main():
-    only = sys.argv[1].upper() if len(sys.argv) > 1 else None
+    args = sys.argv[1:]
+    strict = "--strict" in args
+    args = [a for a in args if a != "--strict"]
+    only = args[0].upper() if args else None
     if only and only not in LAYER_NAME:
-        print("用法：python mutation_check.py [0A|0B|0C]")
+        print("用法：python mutation_check.py [0A|0B|0C] [--strict]")
         sys.exit(2)
+    missed_any = False
     work = tempfile.mkdtemp(prefix="w11_mut_")
     try:
         base = os.path.join(work, "base")
@@ -146,11 +151,15 @@ def main():
         total = [r for _, r in rows if r != "略過"]
         print(f"\n合計：抓到 {total.count('抓到')}/{len(total)}")
         if "沒抓到" in total:
+            missed_any = True
             print("「沒抓到」的項目：請想一個測試，在程式被這樣改壞時會 FAIL，正常時會 PASS。")
         if any(r == "略過" for _, r in rows):
             print("「略過」：你們的程式和範本寫法不同，這個 mutant 套不上去，不影響結果。")
     finally:
         shutil.rmtree(work, ignore_errors=True)
+    if strict and missed_any:
+        print("（--strict）還有沒抓到的 mutant，結束碼 1。")
+        sys.exit(1)
 
 
 if __name__ == "__main__":
