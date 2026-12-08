@@ -96,3 +96,12 @@ def test_round2_keyword_ask(user_text, expected_action):
     ask = ai_parser.make_keyword_ask()
     result = ai_parser.parse_message(user_text, ask)
     assert result["action"] == expected_action
+
+# ---------------- W12 第一輪 ----------------
+@pytest.mark.parametrize("text, expected", [
+    ("我要認領３號", "我要認領3號"),
+    ("認領１２號", "認領12號"),
+    ("沒有數字", "沒有數字"),
+])
+def test_w12_to_halfwidth_digits(text, expected):
+    assert ai_parser.to_halfwidth_digits(text) == expected

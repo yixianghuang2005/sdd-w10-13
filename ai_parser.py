@@ -91,3 +91,8 @@ def parse_reply(reply, user_text):
 def parse_message(user_text, ask_fn):
     """一句話 → 問 AI → 整理成欄位。"""
     return parse_reply(ask_fn(user_text), user_text)
+
+def to_halfwidth_digits(text):
+    """W12 新增：把全形數字換成半形數字。"""
+    table = str.maketrans("０１２３４５６７８９", "0123456789")
+    return text.translate(table)
