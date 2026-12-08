@@ -23,3 +23,16 @@ jobs:
         run: python run_checks.py    # 4. W10 的檢查：衝突標記、分層越界、tests/check_*.py
       - name: 執行 pytest
         run: python -m pytest        # 5. W11 的測試
+
+  compat:                # 加分 A：在其他 Python 版本也跑一次測試
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install pytest
+      - run: python -m pytest
