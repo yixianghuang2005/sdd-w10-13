@@ -1,5 +1,7 @@
 # 校園失物招領系統｜W10 協作版本 0
 
+![CI](https://github.com/yixianghuang2005/sdd-w10-13/actions/workflows/ci.yml/badge.svg)
+
 這是 W10 git 協作練習的起點（版本 0）。
 
 ## 常用指令
