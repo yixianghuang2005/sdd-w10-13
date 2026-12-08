@@ -1,0 +1,25 @@
+# W12：持續整合（CI）設定檔（老師提供，請勿修改；加分題才需要改）
+# 意思：每次有人 push 到 main，或開 PR 要合併到 main，GitHub 就在雲端開一台電腦，
+#       照下面的步驟由上往下執行；任何一步失敗，就停下來並亮紅燈。
+name: CI
+
+on:                      # 什麼時候執行
+  push:
+    branches: [main]     # 有東西推到 main（包含按下 PR 的合併鈕）
+  pull_request:
+    branches: [main]     # 有 PR 要合併到 main（之後每次 push 到這個 PR 也會再跑）
+
+jobs:
+  test:                  # 這個工作叫 test；Ruleset 要求的就是它
+    runs-on: ubuntu-latest           # 用 GitHub 提供的 Linux 電腦
+    steps:
+      - uses: actions/checkout@v4    # 1. 把這個 repo 的程式抓到那台電腦
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"     # 2. 安裝 Python 3.12
+      - name: 安裝 pytest
+        run: pip install pytest      # 3. 測試只需要 pytest（用假 AI，不需要 Groq 金鑰）
+      - name: 分層與衝突檢查
+        run: python run_checks.py    # 4. W10 的檢查：衝突標記、分層越界、tests/check_*.py
+      - name: 執行 pytest
+        run: python -m pytest        # 5. W11 的測試
