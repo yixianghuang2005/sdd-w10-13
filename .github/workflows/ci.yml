@@ -23,6 +23,8 @@ jobs:
         run: python run_checks.py    # 4. W10 的檢查：衝突標記、分層越界、tests/check_*.py
       - name: 執行 pytest
         run: python -m pytest        # 5. W11 的測試
+      - name: mutant 檢查（加分 B）
+        run: python mutation_check.py --strict
 
   compat:                # 加分 A：在其他 Python 版本也跑一次測試
     runs-on: ubuntu-latest
