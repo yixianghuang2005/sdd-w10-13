@@ -1,0 +1,61 @@
+# W14：持續部署（CD）設定檔（老師提供，請勿修改；加分題才需要改）
+# 意思：有東西合併進 main，就先把測試再跑一次；通過了，才產生網站並部署到 GitHub Pages。
+name: CD
+
+on:
+  push:
+    branches: [main]     # 只有 main 會上線；PR 只跑 CI，不部署
+  workflow_dispatch:     # Actions 頁面多一個 Run workflow 按鈕，可以手動重新部署
+
+permissions:             # 部署到 GitHub Pages 需要的權限（GitHub 自動給，不用自己的金鑰）
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages           # 同一時間只部署一次；排隊中的舊版本會被新的取代（顯示 cancelled 是正常的）
+  cancel-in-progress: false
+
+jobs:
+  test:                  # 第 1 關：和 CI 相同的檢查
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 安裝 pytest
+        run: pip install pytest
+      - name: 分層與衝突檢查
+        run: python run_checks.py
+      - name: 執行 pytest
+        run: python -m pytest
+
+  build:                 # 第 2 關：真的執行一次系統，產生展示網站。needs: test 表示 test 沒過就不會執行
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 產生網站
+        env:
+          COMMIT_SHA: ${{ github.sha }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: python tools/build_site.py
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:                # 第 3 關：部署到 GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages # GitHub 會在 Environments 與 repo 首頁的 Deployments 留下每一次部署的紀錄
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
