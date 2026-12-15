@@ -166,3 +166,9 @@ def test_w12_category_stats_after_claim(sample_db):
 def test_w12_find_items_by_location(sample_db, location, expected_ids):
     items = repository.find_items(sample_db, None, location)
     assert [it["id"] for it in items] == expected_ids
+
+
+# ---------------- W14 第一輪 ----------------
+def test_w14_stats_has_raincoat(sample_db):
+    names = [s["類別"] for s in repository.category_stats(sample_db)]
+    assert "雨衣" in names
