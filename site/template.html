@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>校園失物招領系統｜展示頁</title>
+<style>
+  body { font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; max-width: 880px; margin: 32px auto; padding: 0 16px; color: #14213D; background: #F7F6F1; }
+  h1 { margin-bottom: 4px; }
+  .note { color: #5A6372; margin-top: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 28px; background: #FFFFFF; }
+  th, td { border: 1px solid #D9D5CA; padding: 8px 12px; text-align: left; vertical-align: top; }
+  th { background: #EDEAE1; }
+  footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid #D9D5CA; color: #5A6372; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>校園失物招領系統</h1>
+<p class="note">這一頁由 GitHub Actions 自動產生：部署前，系統把下面幾句話真的處理一次，並把結果寫在這裡。</p>
+
+<h2>示範對話</h2>
+<table>
+<tr><th>使用者說</th><th>系統回覆</th></tr>
+{{TALK_ROWS}}
+</table>
+
+<h2>各類別統計</h2>
+<table>
+<tr><th>類別</th><th>總件數</th><th>待認領</th><th>已認領</th></tr>
+{{STAT_ROWS}}
+</table>
+
+<footer>目前版本：{{VERSION}}</footer>
+</body>
+</html>
