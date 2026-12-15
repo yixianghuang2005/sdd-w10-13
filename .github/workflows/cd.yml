@@ -59,3 +59,17 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  smoke:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 上線後檢查
+        env:
+          SITE_URL: ${{ needs.deploy.outputs.page_url }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: python tools/smoke_check.py
